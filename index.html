@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Service Desk de TI</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <div class="brand">Service Desk TI<small>Chamados de manutenção</small></div>
+  <div class="tog"><button id="b-colab" onclick="setRole('colab')">Visão Colaborador</button><button id="b-ti" onclick="setRole('ti')">Visão Analista de TI</button></div>
+  <div class="clock" id="clock"></div>
+  <div class="who"><span id="who"></span></div>
+</header>
+<main id="app"></main>
+
+<script src="js/config.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/state.js"></script>
+<script src="js/sla.js"></script>
+<script src="js/actions.js"></script>
+<script src="js/views.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
