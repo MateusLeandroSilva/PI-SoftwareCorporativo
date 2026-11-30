@@ -14,6 +14,7 @@ function setStatus(t,s){
   t.status=s;addMsg(t,'sys','','Status: '+ST[s]+(s==='atendimento'||s==='resolvido'||s==='aguardando'?' por '+ANALYST:''));
 }
 function act(a){
+  if(!requirePermission('ticket:update'))return;
   const t=get(S.id);if(!t)return;const box=$('txt');const txt=box?box.value.trim():'';S.err='';
   if(a==='assumir'){t.assignee=ANALYST;t.firstResponseAt=t.firstResponseAt||Date.now();setStatus(t,'atendimento');addMsg(t,'ti','public','Olá! Meu nome é '+ANALYST+' e assumi o seu chamado.')}
   else if(a==='aguardar'||a==='resolver'){
@@ -25,6 +26,7 @@ function act(a){
   save();render();
 }
 function sendMsg(){
+  const permission=S.role==='ti'?'ticket:message:all':'ticket:message:own';if(!requirePermission(permission))return;
   const t=get(S.id),txt=$('txt').value.trim();if(!txt)return;
   if(S.role==='ti'){
     const internal=S.tab==='internal';
@@ -37,6 +39,7 @@ function sendMsg(){
   save();render();
 }
 function reclass(){
+  if(!requirePermission('ticket:reclassify'))return;
   const t=get(S.id),n=$('nu').value,j=$('jus').value.trim();
   if(n===t.urg){S.err='Escolha uma urgência diferente da atual.';return render()}
   if(!j){S.err='A justificativa é obrigatória para reclassificar a urgência.';return render()}
@@ -45,19 +48,21 @@ function reclass(){
 }
 function setRate(n){S.rate=n;render()}
 function closeWithRating(){
+  if(!requirePermission('ticket:rate:own'))return;
   const t=get(S.id);if(!S.rate){S.err='Escolha de 1 a 5 estrelas para avaliar o atendimento.';return render()}
   t.rating=S.rate;t.ratingTxt=$('rt').value.trim();S.rate=0;setStatus(t,'fechado');save();render();
 }
-function reopenColab(){const t=get(S.id);addMsg(t,'colab','public','Reabri o chamado: o problema persiste.');setStatus(t,'atendimento');save();render()}
+function reopenColab(){if(!requirePermission('ticket:rate:own'))return;const t=get(S.id);addMsg(t,'colab','public','Reabri o chamado: o problema persiste.');setStatus(t,'atendimento');save();render()}
 
 function submitNew(){
+  if(!requirePermission('ticket:create'))return;
   const g=id=>($(id)?.value||'').trim(),u=document.querySelector('input[name=urg]:checked');
   const title=g('f-title'),desc=g('f-desc'),cat=g('f-cat'),field=g('f-field');
   if(!title||!desc||!cat||!u)return fail('Preencha assunto, descrição, categoria e urgência.');
   if(cat==='senhas'&&!S.pwAck)return fail('Confirme que já tentou a redefinição de senha por autoatendimento.');
   if(!field)return fail('O campo "'+CATS[cat].f+'" é obrigatório para esta categoria.');
   const id=Math.max(...tickets.map(t=>t.id),1000)+1;
-  tickets.push({id,title,desc,cat,field,urg:u.value,status:'aberto',requester:ME,assignee:'',created:Date.now(),pausedTotal:0,msgs:[{a:'sys',t:'',x:'Chamado aberto por '+ME,at:Date.now()}]});
+  tickets.push({id,title,desc,cat,field,urg:u.value,status:'aberto',requester:currentUser().name,assignee:'',created:Date.now(),pausedTotal:0,msgs:[{a:'sys',t:'',x:'Chamado aberto por '+currentUser().name,at:Date.now()}]});
   save();S={...S,view:'detail',id,cat:'',pwAck:false,err:''};render();
 }
 function fail(m){$('err').textContent=m}
@@ -70,19 +75,3 @@ function dynHTML(){
   return h+'<label>'+c.f+' *</label><input type="text" id="f-field" placeholder="'+esc(c.p)+'">';
 }
 
-/* ===== Nome do usuário (Colaborador / Analista) ===== */
-function saveName(){
-  const v=$('nm').value.trim();if(!v)return;
-  const ti=S.role==='ti',old=ti?ANALYST:ME;
-  if(v!==old){
-    if(ti)ANALYST=v;else ME=v;
-    tickets.forEach(t=>{
-      if(t.assignee===old)t.assignee=v;
-      if(t.requester===old)t.requester=v;
-      t.msgs.forEach(m=>{m.x=m.x.split(old).join(v)});
-    });
-    try{localStorage.setItem('servicedesk_prefs',JSON.stringify({me:ME,analyst:ANALYST}))}catch(e){}
-    save();
-  }
-  S.editName=false;render();
-}

@@ -9,7 +9,7 @@
 <body>
 <header>
   <div class="brand">Service Desk TI<small>Chamados de manutenção</small></div>
-  <div class="tog"><button id="b-colab" onclick="setRole('colab')">Visão Colaborador</button><button id="b-ti" onclick="setRole('ti')">Visão Analista de TI</button></div>
+  <div class="demo-switch"><label for="demo-user">Usuário de demonstração</label><select id="demo-user" onchange="setDemoUser(this.value)"></select><small>Modo demonstrativo · sem autenticação real</small></div>
   <div class="clock" id="clock"></div>
   <div class="who"><span id="who"></span></div>
 </header>
